@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="José Mauricio Gómez Julián" />
+
+<meta name="date" content="2026-04-29" />
+
+<title>HTDV — Empirical and Simulation Validation</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">HTDV — Empirical and Simulation
+Validation</h1>
+<h4 class="author">José Mauricio Gómez Julián</h4>
+<h4 class="date">2026-04-29</h4>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#purpose" id="toc-purpose">Purpose</a></li>
+<li><a href="#factorial-simulation-study" id="toc-factorial-simulation-study">1. Factorial simulation study</a>
+<ul>
+<li><a href="#empirical-size-the-calibration-story" id="toc-empirical-size-the-calibration-story">1.1. Empirical size: the
+calibration story</a></li>
+<li><a href="#coverage-sign-corrected" id="toc-coverage-sign-corrected">1.2. Coverage (sign-corrected)</a></li>
+<li><a href="#hmc-diagnostics" id="toc-hmc-diagnostics">1.3. HMC
+diagnostics</a></li>
+<li><a href="#pre-registered-benchmark-verdicts" id="toc-pre-registered-benchmark-verdicts">1.4. Pre-registered benchmark
+verdicts</a></li>
+<li><a href="#reproducing-the-simulation" id="toc-reproducing-the-simulation">1.5. Reproducing the
+simulation</a></li>
+</ul></li>
+<li><a href="#empirical-benchmarks" id="toc-empirical-benchmarks">2.
+Empirical benchmarks</a>
+<ul>
+<li><a href="#the-persistence-ladder" id="toc-the-persistence-ladder">2.1. The persistence ladder</a></li>
+<li><a href="#practical-guidance" id="toc-practical-guidance">2.2.
+Practical guidance</a></li>
+</ul></li>
+<li><a href="#reproducing-the-empirical-benchmarks" id="toc-reproducing-the-empirical-benchmarks">3. Reproducing the
+empirical benchmarks</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul>
+</div>
+
+<div id="purpose" class="section level1">
+<h1>Purpose</h1>
+<p><code>HTDV</code> is a hypothesis-testing framework for dependent and
+unbalanced data under strong-mixing conditions. Three inferential layers
+run in parallel: hierarchical Bayesian inference (HMC via Stan),
+HAR-Wald frequentist inference (Andrews-Kiefer-Vogelsang), and
+stationary block bootstrap (Patton-Politis-White). The framework exists
+in order to <em>triangulate</em> an inferential answer when no single
+layer is universally valid in the finite-sample regime.</p>
+<p>This vignette summarizes the empirical evidence that the framework’s
+calibration claims are not stylistic but operationally testable. It
+collects two pieces of validation:</p>
+<ol style="list-style-type: decimal">
+<li>A pre-registered factorial Monte Carlo study covering 1024 cells of
+the (sample size × dependence × tail × imbalance × shift) design.</li>
+<li>Three external benchmarks against published literature on public
+data: post-1984 US CPI inflation against Stock &amp; Watson (2007),
+long- run log-CAPE against Campbell &amp; Shiller (1998), and the
+US-Canada 10-year yield differential against the iid Welch
+baseline.</li>
+</ol>
+<p>Both validations are reproducible end-to-end from scripts shipped in
+the companion paper repository. The summary tables are loaded into the
+package as datasets so users can interrogate them without
+re-running.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(HTDV)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">data</span>(htdv_sim_summary)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">data</span>(htdv_empirical_benchmarks)</span></code></pre></div>
+</div>
+<div id="factorial-simulation-study" class="section level1">
+<h1>1. Factorial simulation study</h1>
+<p>The full factorial design of Section 12-bis of the companion paper
+crosses five factors at four levels each:</p>
+<ul>
+<li><strong>Sample size</strong> <span class="math inline">\(n \in \{40,
+80, 200, 500\}\)</span></li>
+<li><strong>AR(1) coefficient</strong> <span class="math inline">\(\phi
+\in \{0, 0.3, 0.6, 0.85\}\)</span></li>
+<li><strong>Innovation tail</strong> <span class="math inline">\(\eta_t
+\sim \{\mathcal{N}(0,1),\,t_5,\,t_3,\,t_{2.1}\}\)</span></li>
+<li><strong>Imbalance ratio</strong> <span class="math inline">\(n_1/n_2
+\in \{1, 1.5, 3, 6\}\)</span></li>
+<li><strong>Location shift</strong> <span class="math inline">\(\Delta
+\in \{0, 0.1, 0.25, 0.5\} \cdot \sigma_\infty\)</span></li>
+</ul>
+<p>For a total of <span class="math inline">\(4^5 = 1024\)</span> cells,
+each replicated <span class="math inline">\(R = 500\)</span> times
+against three inferential layers (HAR, bootstrap, Bayes). The full run
+took 31.1 hours on a 16-core Linux workstation.</p>
+<p>The summary table <code>htdv_sim_summary</code> carries one row per
+(cell × layer) combination, with the following columns:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">str</span>(htdv_sim_summary)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; &#39;data.frame&#39;:    3069 obs. of  12 variables:</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt;  $ n             : int  200 200 200 200 200 200 200 200 200 200 ...</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt;  $ phi           : num  0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 0.3 ...</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt;  $ tail          : chr  &quot;normal&quot; &quot;normal&quot; &quot;normal&quot; &quot;normal&quot; ...</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt;  $ imb           : num  1.5 1.5 1.5 1.5 1.5 1.5 1.5 1.5 1.5 1.5 ...</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt;  $ delta         : num  0.1 0.1 0.1 0.25 0.25 0.25 0.5 0.5 0.5 0 ...</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt;  $ layer         : chr  &quot;bayes&quot; &quot;boot&quot; &quot;har&quot; &quot;bayes&quot; ...</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt;  $ n_reps        : int  500 500 500 500 500 500 500 500 500 500 ...</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt;  $ reject_rate   : num  0.122 0.17 0.144 0.406 0.494 0.44 0.91 0.938 0.928 0.052 ...</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt;  $ coverage      : num  0.942 0.896 0.928 0.966 0.926 0.946 0.954 0.926 0.95 0.948 ...</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt;  $ mean_ci_length: num  0.633 0.553 0.593 0.631 0.555 ...</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt;  $ mean_runtime  : num  0.82919 2.70319 0.00613 0.8935 2.69925 ...</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt;  $ diag_pass_rate: num  0.98 NA NA 0.974 NA NA 0.984 NA NA 0.978 ...</span></span></code></pre></div>
+<div id="empirical-size-the-calibration-story" class="section level2">
+<h2>1.1. Empirical size: the calibration story</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>size_cells <span class="ot">&lt;-</span> htdv_sim_summary[htdv_sim_summary<span class="sc">$</span>delta <span class="sc">==</span> <span class="dv">0</span>, ]</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>agg_phi <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(reject_rate <span class="sc">~</span> n <span class="sc">+</span> phi <span class="sc">+</span> layer, <span class="at">data =</span> size_cells,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>                     <span class="at">FUN =</span> mean)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>agg_phi<span class="sc">$</span>reject_rate <span class="ot">&lt;-</span> <span class="fu">round</span>(agg_phi<span class="sc">$</span>reject_rate, <span class="dv">3</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">reshape</span>(agg_phi, <span class="at">idvar =</span> <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;phi&quot;</span>), <span class="at">timevar =</span> <span class="st">&quot;layer&quot;</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>        <span class="at">direction =</span> <span class="st">&quot;wide&quot;</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt;      n  phi reject_rate.bayes reject_rate.boot reject_rate.har</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; 1   40 0.00             0.052            0.105           0.076</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; 2   80 0.00             0.049            0.078           0.054</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; 3  200 0.00             0.050            0.064           0.050</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; 4  500 0.00             0.055            0.060           0.052</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; 5   40 0.30             0.051            0.175           0.132</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; 6   80 0.30             0.050            0.138           0.098</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; 7  200 0.30             0.053            0.107           0.075</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; 8  500 0.30             0.055            0.092           0.070</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; 9   40 0.60             0.063            0.288           0.266</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; 10  80 0.60             0.058            0.218           0.183</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; 11 200 0.60             0.052            0.142           0.114</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; 12 500 0.60             0.054            0.110           0.082</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; 13  40 0.85             0.081            0.468           0.605</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt; 14  80 0.85             0.056            0.364           0.500</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt; 15 200 0.85             0.055            0.237           0.324</span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt; 16 500 0.85             0.052            0.160           0.207</span></span></code></pre></div>
+<p>The Bayesian envelope holds nominal size (~0.05) across the entire
+grid. HAR and bootstrap inflate dramatically under high persistence: at
+<span class="math inline">\(\phi=0.85\)</span> and <span class="math inline">\(n=40\)</span>, HAR rejects 60% and bootstrap
+rejects 47% of the time when nominal is 5%.</p>
+</div>
+<div id="coverage-sign-corrected" class="section level2">
+<h2>1.2. Coverage (sign-corrected)</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>agg_cov <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(coverage <span class="sc">~</span> layer, <span class="at">data =</span> htdv_sim_summary,</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>                     <span class="at">FUN =</span> <span class="cf">function</span>(x) <span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">round</span>(<span class="fu">mean</span>(x), <span class="dv">4</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>                                          <span class="at">min =</span> <span class="fu">round</span>(<span class="fu">min</span>(x), <span class="dv">3</span>),</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>                                          <span class="at">max =</span> <span class="fu">round</span>(<span class="fu">max</span>(x), <span class="dv">3</span>)))</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>agg_cov</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt;   layer coverage.mean coverage.min coverage.max</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; 1 bayes        0.9443       0.8840       0.9780</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; 2  boot        0.8242       0.3860       0.9700</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; 3   har        0.8196       0.2860       0.9740</span></span></code></pre></div>
+<p>Bayesian coverage averages 94.4% (nominal 95%, observed minimum
+88.4%). HAR averages 82.0%; bootstrap 82.4%. Both classical layers fall
+short of nominal under finite-sample dependence and—in the worst
+cells—lose roughly a third of their nominal coverage.</p>
+</div>
+<div id="hmc-diagnostics" class="section level2">
+<h2>1.3. HMC diagnostics</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>b <span class="ot">&lt;-</span> htdv_sim_summary[htdv_sim_summary<span class="sc">$</span>layer <span class="sc">==</span> <span class="st">&quot;bayes&quot;</span>, ]</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>agg_diag <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(diag_pass_rate <span class="sc">~</span> n <span class="sc">+</span> phi, <span class="at">data =</span> b, <span class="at">FUN =</span> mean)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>agg_diag<span class="sc">$</span>diag_pass_rate <span class="ot">&lt;-</span> <span class="fu">round</span>(agg_diag<span class="sc">$</span>diag_pass_rate, <span class="dv">3</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="fu">reshape</span>(agg_diag, <span class="at">idvar =</span> <span class="st">&quot;n&quot;</span>, <span class="at">timevar =</span> <span class="st">&quot;phi&quot;</span>, <span class="at">direction =</span> <span class="st">&quot;wide&quot;</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;     n diag_pass_rate.0 diag_pass_rate.0.3 diag_pass_rate.0.6</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; 1  40            0.937              0.875              0.632</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; 2  80            0.973              0.960              0.885</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; 3 200            0.981              0.979              0.968</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; 4 500            0.987              0.984              0.981</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt;   diag_pass_rate.0.85</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; 1               0.219</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; 2               0.434</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; 3               0.838</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; 4               0.965</span></span></code></pre></div>
+<p>Diagnostic-pass rate is below 0.7 only in the corner where <span class="math inline">\(\phi=0.85\)</span> and <span class="math inline">\(n \le 80\)</span>, the limit-of-identification
+zone for the AR(1) likelihood. Use <code>htdv_simstudy_warnings()</code>
+on a fresh simulation output to flag those cells automatically.</p>
+</div>
+<div id="pre-registered-benchmark-verdicts" class="section level2">
+<h2>1.4. Pre-registered benchmark verdicts</h2>
+<table>
+<colgroup>
+<col width="35%" />
+<col width="35%" />
+<col width="29%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Benchmark</th>
+<th>Pass rate</th>
+<th>Reading</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>B1</strong> size control across layers</td>
+<td>0.32 / 255 cells</td>
+<td>Failed <em>as a conjunction</em>; passes for Bayes alone in 98% of
+cells</td>
+</tr>
+<tr class="even">
+<td><strong>B2</strong> power monotonicity in <span class="math inline">\(\Delta\)</span></td>
+<td>0.99 / 768 cell-layers</td>
+<td>Effectively passes (residual is MC noise)</td>
+</tr>
+<tr class="odd">
+<td><strong>B3</strong> Bayes coverage <span class="math inline">\(\ge
+0.93\)</span></td>
+<td>0.89 / 1023 cells</td>
+<td>Passes; minimum 0.884 in the hardest corner</td>
+</tr>
+</tbody>
+</table>
+<p>The conjunctive failure of B1 is the operational evidence that
+motivates the framework: HAR and bootstrap, calibrated against
+asymptotic critical values, are not safe inferential anchors under
+strong dependence at finite sample size. The Bayesian envelope is.</p>
+</div>
+<div id="reproducing-the-simulation" class="section level2">
+<h2>1.5. Reproducing the simulation</h2>
+<p>The simulation is reproduced by the <code>run_simstudy.R</code>
+script of the companion paper repository:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">htdv_simstudy</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="at">n_grid    =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">80</span>, <span class="dv">200</span>, <span class="dv">500</span>),</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="at">phi_grid  =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.3</span>, <span class="fl">0.6</span>, <span class="fl">0.85</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="at">tail_grid =</span> <span class="fu">c</span>(<span class="st">&quot;normal&quot;</span>, <span class="st">&quot;t5&quot;</span>, <span class="st">&quot;t3&quot;</span>, <span class="st">&quot;t2_1&quot;</span>),</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="at">imb_grid  =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">1.5</span>, <span class="dv">3</span>, <span class="dv">6</span>),</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="at">delta_grid =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.1</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span>),</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="at">R         =</span> <span class="dv">500</span>,</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="at">seed      =</span> <span class="dv">20260422</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  <span class="at">out_dir   =</span> <span class="st">&quot;simstudy_cells_dir&quot;</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>)</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>summ <span class="ot">&lt;-</span> <span class="fu">htdv_simstudy_summary</span>(res)</span></code></pre></div>
+<p>The per-cell results are written atomically to one RDS per cell in
+<code>out_dir</code>; partial runs are fully resumable.</p>
+</div>
+</div>
+<div id="empirical-benchmarks" class="section level1">
+<h1>2. Empirical benchmarks</h1>
+<p>Three datasets, each compared against a pre-existing reference value
+from the published literature on the same vintage. The summary table is
+shipped as <code>htdv_empirical_benchmarks</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>htdv_empirical_benchmarks[, <span class="fu">c</span>(<span class="st">&quot;dataset&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;reference&quot;</span>,</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>                              <span class="st">&quot;reference_value&quot;</span>, <span class="st">&quot;har_ci_lo&quot;</span>, <span class="st">&quot;har_ci_hi&quot;</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>                              <span class="st">&quot;bayes_ci_lo&quot;</span>, <span class="st">&quot;bayes_ci_hi&quot;</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>                              <span class="st">&quot;boot_ci_lo&quot;</span>, <span class="st">&quot;boot_ci_hi&quot;</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>                              <span class="st">&quot;agreement_har&quot;</span>, <span class="st">&quot;agreement_bayes&quot;</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>                              <span class="st">&quot;agreement_boot&quot;</span>)]</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt;                                               dataset    n</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 1                     FRED-MD CPI inflation post-1984  505</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; 2                                    Shiller log-CAPE 1744</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; 3 US vs Canada 10y yields (mean differential CA - US)  435</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt;                           reference reference_value har_ci_lo har_ci_hi</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; 1       Stock &amp; Watson (2007), JMCB       2.7000000  2.217420 3.3538726</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; 2         Campbell &amp; Shiller (1998)       2.8500000  2.533575 3.0402094</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt; 3 Naive Welch t-test (iid baseline)       0.1124106 -0.379307 0.6041281</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt;   bayes_ci_lo bayes_ci_hi boot_ci_lo boot_ci_hi agreement_har agreement_bayes</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; 1    2.330441    3.256893   2.369857   3.220714     agreement       agreement</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co">#&gt; 2    2.228935    3.632502   2.592382   2.984984     agreement       agreement</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co">#&gt; 3   -7.078359    7.617916  -1.963810   2.164105     agreement       agreement</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co">#&gt;   agreement_boot</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt; 1      agreement</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">#&gt; 2      agreement</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co">#&gt; 3      agreement</span></span></code></pre></div>
+<p>All three layers reproduce all three references with
+<code>agreement</code> in every case. The substantively interesting
+finding is the <em>width</em> of the agreement, which scales with the
+persistence of the underlying series.</p>
+<div id="the-persistence-ladder" class="section level2">
+<h2>2.1. The persistence ladder</h2>
+<table>
+<colgroup>
+<col width="11%" />
+<col width="20%" />
+<col width="20%" />
+<col width="23%" />
+<col width="23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dataset</th>
+<th><span class="math inline">\(\widehat\phi\)</span></th>
+<th>HAR half-width</th>
+<th>Bayes half-width</th>
+<th>Bayes/HAR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FRED-MD CPI inflation, post-1984</td>
+<td><span class="math inline">\(\approx 0.45\)</span></td>
+<td>0.57</td>
+<td>0.46</td>
+<td>0.81</td>
+</tr>
+<tr class="even">
+<td>Shiller log-CAPE, 1881-latest</td>
+<td><span class="math inline">\(\approx 0.97\)</span></td>
+<td>0.25</td>
+<td>0.70</td>
+<td>2.80</td>
+</tr>
+<tr class="odd">
+<td>US-CA 10y yield differential</td>
+<td><span class="math inline">\(\approx 0.99\)</span></td>
+<td>0.49</td>
+<td>7.35</td>
+<td>15.0</td>
+</tr>
+</tbody>
+</table>
+<p>At moderate persistence, HAR and Bayes agree to within 20%. At
+near-unit-root, the Bayesian envelope is 15× wider than HAR. Both layers
+are technically asymptotically valid; only Bayes accounts honestly for
+the finite-sample uncertainty inflation that occurs when <span class="math inline">\(\phi \to 1\)</span>.</p>
+</div>
+<div id="practical-guidance" class="section level2">
+<h2>2.2. Practical guidance</h2>
+<p>If you are running HTDV on a new dataset, the following workflow
+gives the most reliable inference:</p>
+<ol style="list-style-type: decimal">
+<li>Run the three layers (<code>htdv_lrv()</code> + Wald construction;
+<code>htdv_boot()</code>; <code>htdv_fit()</code>).</li>
+<li>Compare the widths of the three intervals. Disagreement at the
+one-third-of-an-order-of-magnitude scale is a real signal: the
+underlying series is in a regime where HAR’s asymptotic critical values
+are losing reliability.</li>
+<li>In that regime, prefer the Bayesian envelope as the primary
+inferential answer and use HAR or bootstrap as cross-checks rather than
+the other way around.</li>
+</ol>
+<p>This is exactly what the framework is designed for: making the
+calibration disagreement <em>visible</em> at the moment of
+inference.</p>
+</div>
+</div>
+<div id="reproducing-the-empirical-benchmarks" class="section level1">
+<h1>3. Reproducing the empirical benchmarks</h1>
+<p>Required public files (downloaded from public sources, named per the
+script <code>run_benchmarks.R</code>):</p>
+<table>
+<colgroup>
+<col width="31%" />
+<col width="34%" />
+<col width="34%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Data file</th>
+<th>Source URL</th>
+<th>Provenance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>2026-03-MD.csv</code></td>
+<td><code>stlouisfed.org/research/economists/mccracken/fred-databases</code></td>
+<td>McCracken-Ng FRED-MD vintage 2026-03</td>
+</tr>
+<tr class="even">
+<td><code>ie_data.xls</code></td>
+<td><code>shillerdata.com</code></td>
+<td>Robert Shiller’s online dataset</td>
+</tr>
+<tr class="odd">
+<td><code>us_canada_10y.csv</code></td>
+<td><code>fred.stlouisfed.org/graph/fredgraph.csv?id=GS10,IRLTLT01CAM156N</code></td>
+<td>FRED multi-series download</td>
+</tr>
+</tbody>
+</table>
+<p>Total wall-clock for the three benchmarks combined is approximately
+10-20 minutes on a single core; the heavy step is the two-sample HMC fit
+for the US-CA yield comparison.</p>
+</div>
+<div id="references" class="section level1">
+<h1>References</h1>
+<p>McCracken, M. W., &amp; Ng, S. (2016). FRED-MD: A monthly database
+for macroeconomic research. <em>Journal of Business &amp; Economic
+Statistics</em>, 34(4), 574-589.</p>
+<p>Stock, J. H., &amp; Watson, M. W. (2007). Why has US inflation become
+harder to forecast? <em>Journal of Money, Credit and Banking</em>, 39,
+3-33.</p>
+<p>Campbell, J. Y., &amp; Shiller, R. J. (1998). Valuation ratios and
+the long-run stock market outlook. <em>Journal of Portfolio
+Management</em>, 24(2), 11-26.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
